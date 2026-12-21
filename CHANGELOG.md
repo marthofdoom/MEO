@@ -4,6 +4,10 @@ Newest first. Every version that reached the game shipped as a complete
 standalone zip in `releases/vX.Y.Z/` (tag = release). Grouped by milestone
 arc; point fixes are folded into their feature entry unless load-bearing.
 
+## Unreleased
+
+- **GOG support.** MEO now builds against marth's CommonLibSSE-NG fork, which supports the GOG release of Skyrim SE (1.6.1179) alongside Steam 1.6.1170. It has not been tested on a GOG install yet.
+
 ## v1.0.21 — gems keep their real effect and strength on every list (2026-10-25)
 
 - **Chaos gems no longer show as Fire, and high-level gems keep their real effect and description.** On lists that add their own Spell-Strike effects (Thaumaturgy), a high-level Fire gem could show no description and lose its normal effect, and Chaos could be presented as plain Fire. Re-run Synthesis to rebuild the calibration; the game plugin also ignores the bad rank-ladder entries in calibration files made by older versions.

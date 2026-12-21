@@ -82,7 +82,7 @@ GitHub Actions.
 
 ## Requirements
 
-- Skyrim Special Edition (developed and tested on SE 1.6.1170)
+- Skyrim Special Edition (developed and tested on SE 1.6.1170; the GOG build, 1.6.1179, is supported but not tested on a GOG install)
 - [SKSE64](https://skse.silverlock.org/)
 - [Address Library for SKSE Plugins](https://www.nexusmods.com/skyrimspecialedition/mods/32444)
 - [SkyUI](https://www.nexusmods.com/skyrimspecialedition/mods/12604)

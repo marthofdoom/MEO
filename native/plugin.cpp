@@ -10268,8 +10268,10 @@ SKSEPluginLoad(const SKSE::LoadInterface* skse) {
 
     const auto gameVersion = REL::Module::get().version();
     spdlog::info("MEO native v{} loading; runtime {}", kMEOVersion, gameVersion.string());
-    if (gameVersion != REL::Version(1, 6, 1170, 0)) {
-        spdlog::warn("Untested runtime {} (built against 1.6.1170)", gameVersion.string());
+    // 1.6.1179 (GOG) shares the 1.6.1170 code byte for byte (MFO-verified, incl. the
+    // input hook 68617+0x7B), so it takes the same hooks and offsets.
+    if (gameVersion != REL::Version(1, 6, 1170, 0) && gameVersion != REL::Version(1, 6, 1179, 0)) {
+        spdlog::warn("Untested runtime {} (built against 1.6.1170 / 1.6.1179 GOG)", gameVersion.string());
     }
 
     SKSE::GetPapyrusInterface()->Register(RegisterPapyrus);  // MEO_MCM.GetDLLVersion()
