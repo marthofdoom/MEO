@@ -5549,7 +5549,9 @@ namespace menuhook {
                 spdlog::error("[menu] renderer singleton missing — menu disabled");
                 return;
             }
-            auto* swapChain = renderer->data.renderWindows[0].swapChain;
+            // The fork's renderer hands out REX::W32 wrappers; they are the same COM
+            // interfaces, so cast to the real D3D/DXGI types ImGui expects (as MFO does).
+            auto* swapChain = reinterpret_cast<IDXGISwapChain*>(renderer->data.renderWindows[0].swapChain);
             if (!swapChain) {
                 spdlog::error("[menu] swapchain missing — menu disabled");
                 return;
@@ -5559,8 +5561,8 @@ namespace menuhook {
                 spdlog::error("[menu] IDXGISwapChain::GetDesc failed — menu disabled");
                 return;
             }
-            g_device = renderer->data.forwarder;
-            g_context = renderer->data.context;
+            g_device = reinterpret_cast<ID3D11Device*>(renderer->data.forwarder);
+            g_context = reinterpret_cast<ID3D11DeviceContext*>(renderer->data.context);
             ImGui::CreateContext();
             auto& io = ImGui::GetIO();
             io.IniFilename = nullptr;  // never write imgui.ini into the game dir
