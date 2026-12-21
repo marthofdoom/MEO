@@ -132,7 +132,7 @@ namespace MEO_API {
     inline constexpr std::uint8_t kSupport_Echo    = 3;
 
     // Element bits (GemTheme::elements). The SAME rule MEO uses for the element
-    // perks and for Focus: theme Fire/Frost/Shock sets its bit, Chaos sets all three.
+    // perks and for Echo: theme Fire/Frost/Shock sets its bit, Chaos sets all three.
     inline constexpr std::uint8_t kElement_Fire  = 1u << 0;
     inline constexpr std::uint8_t kElement_Frost = 1u << 1;
     inline constexpr std::uint8_t kElement_Shock = 1u << 2;
@@ -144,7 +144,8 @@ namespace MEO_API {
         std::uint8_t theme;        // kTheme_*
         std::uint8_t gemClass;     // kGemClass_*
         std::uint8_t supportType;  // kSupport_* (kSupport_None for a normal gem)
-        std::uint8_t elements;     // kElement_* bits. Nonzero == a linked Focus boosts it.
+        std::uint8_t elements;     // kElement_* bits. Element bits only; a linked Focus boosts
+                                   //   gemClass Skill/Linear/Resist/Absorb, not these bits.
         bool         isArmor;      // domain: armor (else weapon). Same as GemInfo.isArmor.
         bool         isSupport;    // Echo / Conduit / Focus
         bool         minted;       // a runtime "x_" family from MEO's calibration (not in the

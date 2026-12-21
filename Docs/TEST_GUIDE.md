@@ -105,8 +105,9 @@ gems level I–III, only while linked.
       Avanchnzel (Boilery boss chest), **Conduit** in the Midden's Atronach
       Forge Offering Box, **Echo** in Ustengrav Depths (boss chest).
 - [ ] A support gem alone in an item = item stays plain (inert).
-- [ ] **Focus** + elemental gem (Fire/Frost/Shock damage or resist, or
-      Chaos) in a dual slot → +20/35/50% magnitude by tier. Log: `[link]`.
+- [ ] **Focus** + a magnitude gem (e.g. Fortify Health or Fire) in a dual
+      slot → +20/35/50% magnitude by tier. Log: `[link]`. Focus +
+      Waterbreathing/Fear stays un-boosted.
 - [ ] **Conduit** + an off-domain gem → the item expresses the same-theme
       sibling of its own domain at ×0.5/0.75/1.0; no sibling = inert;
       same-domain gem passes through.
