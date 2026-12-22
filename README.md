@@ -82,7 +82,7 @@ GitHub Actions.
 
 ## Requirements
 
-- Skyrim Special Edition (developed and tested on SE 1.6.1170)
+- Skyrim Special Edition (developed and tested on SE 1.6.1170; the GOG build, 1.6.1179, is supported but not tested on a GOG install)
 - [SKSE64](https://skse.silverlock.org/)
 - [Address Library for SKSE Plugins](https://www.nexusmods.com/skyrimspecialedition/mods/32444)
 - [SkyUI](https://www.nexusmods.com/skyrimspecialedition/mods/12604)
@@ -139,8 +139,10 @@ onboarding.
 5. **Dual sockets and support gems.** Gloves hold two linked gems from the
    start; perks unlock second linked sockets on chest and main-hand weapon.
    A support gem linked to a normal gem transforms it:
-   - **Focus** — a linked elemental gem (Fire/Frost/Shock/Chaos) gains
-     +20/35/50% magnitude by tier.
+   - **Focus** — a linked gem whose strength scales (skills, attributes,
+     regen, resists, Weakness, Absorb, Fire/Frost/Shock/Chaos) gains
+     +20/35/50% magnitude by tier. On/off gems, Fear/Banish/Turn Undead,
+     Stagger and Soul Trap are unaffected.
    - **Conduit** — a cross-domain adapter: an off-domain gem works through
      its item-domain sibling (e.g. an armor gem's theme expressed as the
      weapon-domain equivalent) at a 50/75/100% transfer ratio by tier.

@@ -633,7 +633,7 @@ the catalog):
 
 | Gem | Shipped behavior | Tier lever (I/II/III) |
 |---|---|---|
-| **Focus** | Linked **elemental** gem (Fire/Frost/Shock themes — damage *and* resist gems — plus Chaos) gains bonus magnitude | +20% / +35% / +50% |
+| **Focus** | Linked gem gains bonus magnitude if its effect scales by magnitude — skill, linear, resist and absorb gems (incl. minted gems); not on/off, control, Stagger or Soul Trap gems | +20% / +35% / +50% |
 | **Conduit** | **Cross-domain adapter**: an off-domain gem works through its same-theme sibling of the ITEM's domain (e.g. a weapon-domain Fire gem in armor expresses as the armor-domain Fire gem), at the sibling's own calibrated magnitude × the transfer ratio. Same-domain gems pass through unchanged; an off-domain gem with no clean sibling stays inert (units stay honest — no raw damage-vs-resist transfer) | ×0.50 / ×0.75 / ×1.00 |
 | **Echo** (weapon) | Linked elemental on-hit effect gains an **area** — delivered via `TESHitEvent` (the enchantment's area field is inert engine-side), hitting hostile/in-combat actors around the target with a bystander filter | area scales with tier (fraction 0.34/0.67/1.0) |
 | **Echo** (armor) | Linked gem's constant effect is **shared with current followers** — a self-expiring, save-safe spell, dispel-before-recast so it never stacks | share fraction 0.34 / 0.67 / 1.0 |
@@ -655,8 +655,8 @@ when struck), **Siphon** (proc heals a fraction / slow matching regen),
 **Final Stand** (low-health burst / magnitude spike on a cooldown). The
 per-gem support interaction matrix (`data/support_matrix.json`) remains the
 deliverable gating any roster expansion — the shipped three sidestep it by
-construction (Focus/Echo restrict to elemental linkage; Conduit maps only
-clean theme siblings).
+construction (Echo restricts to elemental linkage, Focus to magnitude-scaling classes;
+Conduit maps only clean theme siblings).
 
 ## 6. Perk tree rework — SHIPPED (m20 installer wiring + m34 affinities)
 

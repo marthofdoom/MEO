@@ -171,7 +171,7 @@ constexpr std::uint32_t kSerVersion = 12;  // v12: + loose-record holderRefID. v
 // the console print, exposed to Papyrus via GetDLLVersion() below, and read by
 // MEO_GenerateESP.py to stamp the MCM Debug-page "Version" readout at build time
 // (so DLL, log, console, and menu can never disagree).
-constexpr const char* kMEOVersion = "1.0.21";  // gem effects stay true per list: rank-ladder kin filter + per-list magnitude units
+constexpr const char* kMEOVersion = "1.0.22";  // Focus boosts every magnitude-scaling gem + own CommonLib fork (GOG 1.6.1179)
 
 // ── Catalog resolved against the live load order (kDataLoaded) ───────
 constexpr const char* kPluginName = "MEO.esp";
@@ -1861,9 +1861,10 @@ int WornGidCount(std::string_view a_gid) {
     return n;
 }
 
-// m36: Focus targets Fire/Frost/Shock/Chaos gems. Theme buckets kFire/kFrost/
-// kShock hold both the damage (weapon) and resist (armor) gems of that element;
-// Chaos lives in kArcane so it's matched by gid.
+// m36: the element rule (Echo; mirrors the element perks): Fire/Frost/Shock/Chaos
+// gems. Theme buckets kFire/kFrost/kShock hold both the damage (weapon) and resist
+// (armor) gems of that element; Chaos lives in kArcane so it's matched by gid.
+// Focus does NOT use this — see FocusBoosts (decided by class).
 bool IsElementalGem(const ResolvedGem* a_rg) {
     if (!a_rg) {
         return false;
@@ -1871,6 +1872,25 @@ bool IsElementalGem(const ResolvedGem* a_rg) {
     const auto t = a_rg->def->theme;
     return t == meo::Theme::kFire || t == meo::Theme::kFrost || t == meo::Theme::kShock ||
            std::string_view(a_rg->def->gid) == "chaos";
+}
+
+// Focus boosts any linked gem whose effect scales by magnitude, decided by
+// catalog class (never by gid): skill, linear (incl. minted gems), resist, absorb.
+// Binary/control/stagger/soul-trap gems are excluded: a % lift is meaningless
+// (on/off) or moves a level/fraction threshold rather than strength.
+bool FocusBoosts(const ResolvedGem* a_rg) {
+    if (!a_rg || !a_rg->def || a_rg->def->isSupport) {
+        return false;
+    }
+    switch (a_rg->def->gclass) {
+        case meo::GemClass::kSkill:
+        case meo::GemClass::kLinear:
+        case meo::GemClass::kResist:
+        case meo::GemClass::kAbsorb:
+            return true;
+        default:
+            return false;
+    }
 }
 
 // m36: an item is LINKED when exactly one support gem shares it with exactly one
@@ -2104,10 +2124,11 @@ void RebuildInstanceEnchant(RE::TESBoundObject* a_base, RE::ExtraDataList* a_xLi
         SafeRemoveAllByType(a_xList, RE::ExtraDataType::kTextDisplayData);  // double
         return;                                                            // support is inert
     }
-    // m36: Focus lifts a linked elemental gem's magnitude (+20/35/50% by tier).
+    // m36: Focus lifts a linked magnitude-scaling gem (skill/linear/resist/absorb
+    // class) by +20/35/50% by tier.
     float supportMag = 1.0f;
     if (support && support->def->supportType == meo::SupportType::kFocus &&
-        IsElementalGem(filled[0].rg)) {
+        FocusBoosts(filled[0].rg)) {
         supportMag = 1.0f + support->def->tierParam[supportTier - 1];
     }
     // m36: Conduit adapts a linked OFF-domain gem — its effect is replaced by the
@@ -5549,7 +5570,9 @@ namespace menuhook {
                 spdlog::error("[menu] renderer singleton missing — menu disabled");
                 return;
             }
-            auto* swapChain = renderer->data.renderWindows[0].swapChain;
+            // The fork's renderer hands out REX::W32 wrappers; they are the same COM
+            // interfaces, so cast to the real D3D/DXGI types ImGui expects (as MFO does).
+            auto* swapChain = reinterpret_cast<IDXGISwapChain*>(renderer->data.renderWindows[0].swapChain);
             if (!swapChain) {
                 spdlog::error("[menu] swapchain missing — menu disabled");
                 return;
@@ -5559,8 +5582,8 @@ namespace menuhook {
                 spdlog::error("[menu] IDXGISwapChain::GetDesc failed — menu disabled");
                 return;
             }
-            g_device = renderer->data.forwarder;
-            g_context = renderer->data.context;
+            g_device = reinterpret_cast<ID3D11Device*>(renderer->data.forwarder);
+            g_context = reinterpret_cast<ID3D11DeviceContext*>(renderer->data.context);
             ImGui::CreateContext();
             auto& io = ImGui::GetIO();
             io.IniFilename = nullptr;  // never write imgui.ini into the game dir
@@ -9549,8 +9572,8 @@ static std::uint32_t ApiScanActorGems(RE::Actor* a_actor, MEO_API::GemInfo* a_ou
 // ── ABI v3 follower API helpers (reads on the caller's thread; mutations queued) ─
 
 // The Focus magnitude multiplier this item instance applies to its linked
-// elemental gem, mirroring RebuildInstanceEnchant's Focus branch (1 support +
-// 1 normal + Focus + elemental → 1 + tierParam[tier-1]); 1.0 otherwise. The
+// gem, mirroring RebuildInstanceEnchant's Focus branch (1 support + 1 normal +
+// Focus + a magnitude-scaling class → 1 + tierParam[tier-1]); 1.0 otherwise. The
 // player-only 2-of-a-kind cap is NOT applied (this API is follower-facing).
 // Conduit remaps the effect's identity, so a Conduit pair reports 1.0 here and
 // the gem's baseMagnitude stands (documented in MEO_API.h).
@@ -9581,7 +9604,7 @@ static float ApiFocusMag(RE::FormID a_base, std::uint16_t a_uid) {
         }
     }
     if (supportCount == 1 && normalCount == 1 && support && normal &&
-        support->def->supportType == meo::SupportType::kFocus && IsElementalGem(normal)) {
+        support->def->supportType == meo::SupportType::kFocus && FocusBoosts(normal)) {
         return 1.0f + support->def->tierParam[supportTier - 1];
     }
     return 1.0f;
@@ -10092,7 +10115,7 @@ public:
         t.theme = static_cast<std::uint8_t>(d->theme);
         t.gemClass = static_cast<std::uint8_t>(d->gclass);
         t.supportType = static_cast<std::uint8_t>(d->supportType);
-        // Same predicate as GemPerkMult (element perks) and IsElementalGem (Focus); keep all three in sync.
+        // Same element rule as GemPerkMult (element perks) and IsElementalGem (Echo); keep all three in sync. Focus is by class, not by element.
         const bool chaos = std::strcmp(d->gid, "chaos") == 0;
         if (d->theme == meo::Theme::kFire || chaos) t.elements |= MEO_API::kElement_Fire;
         if (d->theme == meo::Theme::kFrost || chaos) t.elements |= MEO_API::kElement_Frost;
@@ -10268,8 +10291,10 @@ SKSEPluginLoad(const SKSE::LoadInterface* skse) {
 
     const auto gameVersion = REL::Module::get().version();
     spdlog::info("MEO native v{} loading; runtime {}", kMEOVersion, gameVersion.string());
-    if (gameVersion != REL::Version(1, 6, 1170, 0)) {
-        spdlog::warn("Untested runtime {} (built against 1.6.1170)", gameVersion.string());
+    // 1.6.1179 (GOG) shares the 1.6.1170 code byte for byte (MFO-verified, incl. the
+    // input hook 68617+0x7B), so it takes the same hooks and offsets.
+    if (gameVersion != REL::Version(1, 6, 1170, 0) && gameVersion != REL::Version(1, 6, 1179, 0)) {
+        spdlog::warn("Untested runtime {} (built against 1.6.1170 / 1.6.1179 GOG)", gameVersion.string());
     }
 
     SKSE::GetPapyrusInterface()->Register(RegisterPapyrus);  // MEO_MCM.GetDLLVersion()
