@@ -4,7 +4,7 @@ Newest first. Every version that reached the game shipped as a complete
 standalone zip in `releases/vX.Y.Z/` (tag = release). Grouped by milestone
 arc; point fixes are folded into their feature entry unless load-bearing.
 
-## Unreleased
+## v1.0.22 — Focus strengthens far more gems; GOG support (2026-12-21)
 
 - **GOG support.** MEO now builds against marth's CommonLibSSE-NG fork, which supports the GOG release of Skyrim SE (1.6.1179) alongside Steam 1.6.1170. It has not been tested on a GOG install yet.
 - **Focus now strengthens far more gems.** A linked Focus used to boost only Fire, Frost, Shock and Chaos gems; it now boosts any gem whose strength scales — Fortify skills and attributes, regen, carry weight, the other resists, Weakness to Poison and Absorb gems. On/off gems (Waterbreathing, Muffle), Fear/Banish/Turn Undead, Stagger and Soul Trap are still unaffected.
